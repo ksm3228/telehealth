@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>비대면 진료 관리</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--line:#e3e7ee;--text:#1d2433;--sub:#6b7487;--pri:#2b6cb0;--pri2:#e8f0fa;--ok:#2f855a;--okbg:#e6f4ec;--warn:#b7791f;--warnbg:#fdf3e1;--bad:#c53030;--badbg:#fdeaea;--gray:#718096;--graybg:#edf0f4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:var(--bg);color:var(--text);font-size:15px;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text)}
+textarea{resize:vertical;min-height:60px}
+label{display:block;font-size:12px;color:var(--sub);margin:10px 0 4px}
+.hidden{display:none!important}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px calc(0px);}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:17px;font-weight:700}
+.ver{font-size:11px;color:var(--sub);font-weight:400;margin-left:4px}
+.who{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:8px}
+.tabs{display:flex;gap:2px;margin-top:8px}
+.tab{flex:1;padding:9px 0;font-size:14px;color:var(--sub);border-bottom:2px solid transparent;font-weight:600}
+.tab.on{color:var(--pri);border-color:var(--pri)}
+main{max-width:900px;margin:0 auto;padding:14px 12px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi .l{font-size:12px;color:var(--sub)}
+.kpi .v{font-size:24px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi.click{cursor:pointer}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.dnav{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.dnav input{width:auto;flex:1}
+.ibtn{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;white-space:nowrap}
+.btn{padding:9px 14px;border-radius:8px;background:var(--pri);color:#fff;font-weight:600;font-size:14px;white-space:nowrap}
+.btn.sec{background:var(--pri2);color:var(--pri)}
+.btn.del{background:var(--badbg);color:var(--bad)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px}
+.wd{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 0;text-align:center;font-size:12px;color:var(--sub)}
+.wd b{display:block;font-size:16px;color:var(--text)}
+.wd .c{font-size:11px;color:var(--pri);height:14px}
+.wd.on{border-color:var(--pri);background:var(--pri2)}
+.wd.today b{color:var(--pri)}
+.sec-t{font-size:13px;font-weight:700;color:var(--sub);margin:14px 2px 8px;display:flex;justify-content:space-between;align-items:center}
+.appt{display:flex;gap:10px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:6px}
+.appt .t{font-weight:700;width:48px;font-variant-numeric:tabular-nums}
+.appt .m{flex:1;min-width:0}
+.appt .n{font-weight:600}
+.appt .s{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appt.done{opacity:.6}
+.badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:10px;font-weight:600;white-space:nowrap}
+.b-예약{background:var(--pri2);color:var(--pri)}
+.b-완료{background:var(--okbg);color:var(--ok)}
+.b-노쇼{background:var(--badbg);color:var(--bad)}
+.b-취소{background:var(--graybg);color:var(--gray)}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:var(--graybg);color:#4a5568;margin-right:3px}
+.tag.고혈압{background:#fdeaea;color:#9b2c2c}.tag.당뇨{background:#fdf3e1;color:#975a16}.tag.갑상선{background:#e6f4ec;color:#276749}.tag.비만{background:#e8f0fa;color:#2c5282}.tag.골다공증{background:#f0ebfa;color:#553c9a}
+.stbtns{display:flex;gap:4px}
+.stbtns button{font-size:12px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:#fff}
+.search{display:flex;gap:6px;margin-bottom:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{font-size:13px;padding:5px 11px;border-radius:16px;border:1px solid var(--line);background:#fff;color:var(--sub)}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.prow{padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:6px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.prow .n{font-weight:600}
+.prow .s{font-size:12px;color:var(--sub);margin-top:2px}
+.due{font-size:12px;text-align:right;white-space:nowrap}
+.due.over{color:var(--bad);font-weight:700}
+.due.soon{color:var(--warn);font-weight:600}
+.empty{text-align:center;color:var(--sub);padding:24px 0;font-size:14px}
+.fab{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--pri);color:#fff;font-size:28px;box-shadow:0 4px 14px rgba(0,0,0,.2);z-index:30}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#fff;width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal-bg{align-items:center}.modal{border-radius:16px}}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.mh h2{font-size:17px}
+.x{font-size:22px;color:var(--sub);padding:0 6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+.mf{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.mf .sp{flex:1}
+.tagpick{display:flex;flex-wrap:wrap;gap:6px}
+.tagpick label{margin:0;display:flex;align-items:center;gap:4px;font-size:14px;color:var(--text);padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+.tagpick input{width:auto}
+.pinfo{font-size:13px;color:var(--sub);line-height:1.6}
+.pinfo b{color:var(--text);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tscroll{overflow-x:auto}
+.ac{position:relative}
+.aclist{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:8px;z-index:5;max-height:200px;overflow:auto;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.aclist div{padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+.aclist div:last-child{border:none}
+.login{max-width:360px;margin:80px auto;text-align:center}
+.login h1{font-size:22px;margin-bottom:8px}
+.login p{color:var(--sub);font-size:14px;margin-bottom:24px}
+.gbtn{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:600}
+.err{color:var(--bad);font-size:13px;margin-top:14px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:6px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--sub)}
+.bar i{display:block;width:100%;max-width:34px;background:var(--pri);border-radius:4px 4px 0 0;min-height:2px}
+.bar span{margin-top:4px}
+.bar em{font-style:normal;color:var(--text);font-weight:600;margin-bottom:2px}
+.dist{display:flex;flex-direction:column;gap:7px}
+.dist .r{display:flex;align-items:center;gap:8px;font-size:13px}
+.dist .r .k{width:62px}
+.dist .r .tr{flex:1;height:10px;background:var(--graybg);border-radius:5px;overflow:hidden}
+.dist .r .tr i{display:block;height:100%;background:var(--pri)}
+.dist .r .c{width:30px;text-align:right;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;z-index:99}
+.ulist div{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login hidden">
+  <h1>비대면 진료 관리</h1>
+  <p>등록된 계정으로 로그인하세요</p>
+  <button class="gbtn" id="loginBtn"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" height="20">Google 로그인</button>
+  <div class="err" id="loginErr"></div>
+</div>
+
+<div id="appView" class="hidden">
+<header>
+  <div class="hrow">
+    <h1>비대면 진료 관리<span class="ver">v1.0</span></h1>
+    <div class="who"><span id="whoName"></span><button id="usersBtn" class="ibtn hidden" style="padding:4px 8px;font-size:12px">사용자</button><button id="logoutBtn" class="ibtn" style="padding:4px 8px;font-size:12px">로그아웃</button></div>
+  </div>
+  <div class="tabs">
+    <button class="tab on" data-tab="sched">일정</button>
+    <button class="tab" data-tab="pts">환자</button>
+    <button class="tab" data-tab="stats">통계</button>
+  </div>
+</header>
+
+<main>
+  <!-- 일정 -->
+  <section id="tab-sched">
+    <div class="kpis">
+      <div class="kpi"><div class="l">선택일 예약</div><div class="v" id="kToday">0</div></div>
+      <div class="kpi"><div class="l">완료</div><div class="v" id="kDone" style="color:var(--ok)">0</div></div>
+      <div class="kpi"><div class="l">노쇼</div><div class="v" id="kNo" style="color:var(--bad)">0</div></div>
+      <div class="kpi click" id="kOverBox"><div class="l">재진 지연</div><div class="v" id="kOver" style="color:var(--warn)">0</div></div>
+    </div>
+    <div class="dnav">
+      <button class="ibtn" id="dPrev">‹</button>
+      <input type="date" id="dPick">
+      <button class="ibtn" id="dNext">›</button>
+      <button class="ibtn" id="dToday">오늘</button>
+    </div>
+    <div class="week" id="week"></div>
+    <div class="sec-t"><span id="dLabel"></span><button class="btn sec" id="addApptBtn" style="padding:6px 12px;font-size:13px">+ 예약</button></div>
+    <div id="apptList"></div>
+    <div class="sec-t"><span>재진 지연 · 예약 없음</span></div>
+    <div id="overList"></div>
+  </section>
+
+  <!-- 환자 -->
+  <section id="tab-pts" class="hidden">
+    <div class="search"><input id="pSearch" placeholder="이름 · 등록번호 · 전화 검색"><button class="btn" id="addPtBtn">+ 환자</button></div>
+    <div class="chips" id="pFilter"></div>
+    <div id="ptList"></div>
+  </section>
+
+  <!-- 통계 -->
+  <section id="tab-stats" class="hidden">
+    <div class="kpis">
+      <div class="kpi"><div class="l">전체 환자</div><div class="v" id="sPts">0</div></div>
+      <div class="kpi"><div class="l">이번 달 진료</div><div class="v" id="sMonth">0</div></div>
+      <div class="kpi"><div class="l">이번 달 노쇼율</div><div class="v" id="sNo">0%</div></div>
+      <div class="kpi"><div class="l">재진 지연</div><div class="v" id="sOver">0</div></div>
+    </div>
+    <div class="card"><div class="sec-t" style="margin-top:0">월별 진료 완료 건수 (최근 6개월)</div><div class="bars" id="sBars"></div></div>
+    <div class="card"><div class="sec-t" style="margin-top:0">분야별 환자 수</div><div class="dist" id="sDist"></div></div>
+  </section>
+</main>
+<button class="fab" id="fab">+</button>
+</div>
+
+<div id="modalRoot"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, update, onValue, get, remove, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC9k6iGUcNObjxQGtlVOuP5_YSpErT9DtA",
+  authDomain: "ward-app-257c4.firebaseapp.com",
+  databaseURL: "https://ward-app-257c4-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ward-app-257c4",
+  storageBucket: "ward-app-257c4.firebasestorage.app",
+  messagingSenderId: "261869081149",
+  appId: "1:261869081149:web:4d2f80c149ab77f3861054"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
+const ROOT = 'telehealth';
+const ADMIN_EMAIL = 'kimsungmin83@gmail.com';
+const TAGS = ['고혈압','당뇨','갑상선','비만','골다공증','기타'];
+const STATUS = ['예약','완료','노쇼','취소'];
+
+let me = null, isAdmin = false;
+let P = {}, A = {}, V = {}, U = {};
+let curDate = ymd(new Date());
+let pFilterTag = '전체';
+let unsubs = [];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ymd(d){const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
+function addDays(s,n){const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return ymd(d)}
+function diffDays(a,b){return Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/86400000)}
+const WK = ['일','월','화','수','목','금','토'];
+function fmtDate(s){if(!s)return '';const d=new Date(s+'T00:00:00');return `${d.getMonth()+1}/${d.getDate()}(${WK[d.getDay()]})`}
+function age(b){if(!b)return '';const y=parseInt(String(b).slice(0,4));return y?`${new Date().getFullYear()-y}세`:''}
+const emailKey = e => e.toLowerCase().replace(/\./g, ',');
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
+
+/* ---------- Auth ---------- */
+$('loginBtn').onclick = async () => {
+  $('loginErr').textContent='';
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch(e){ $('loginErr').textContent = '로그인 실패: ' + (e.code||e.message); }
+};
+$('logoutBtn').onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+  unsubs.forEach(f=>f()); unsubs=[];
+  if(!user){ $('appView').classList.add('hidden'); $('loginView').classList.remove('hidden'); return; }
+  const email = (user.email||'').toLowerCase();
+  isAdmin = email === ADMIN_EMAIL;
+  let ok = isAdmin;
+  if(!ok){
+    try { ok = (await get(ref(db, `${ROOT}/users/${emailKey(email)}`))).exists(); } catch(e){ ok=false; }
+  }
+  if(!ok){
+    $('loginErr').textContent = `${email} 은(는) 등록되지 않은 계정입니다. 관리자에게 등록을 요청하세요.`;
+    await signOut(auth); return;
+  }
+  me = { email, name: user.displayName || email.split('@')[0] };
+  if(!isAdmin){ const u=(await get(ref(db, `${ROOT}/users/${emailKey(email)}`))).val(); if(u?.name) me.name=u.name; }
+  $('whoName').textContent = me.name;
+  $('usersBtn').classList.toggle('hidden', !isAdmin);
+  $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden');
+  start();
+});
+
+function start(){
+  unsubs.push(onValue(ref(db, `${ROOT}/patients`), s => { P = s.val()||{}; renderAll(); }));
+  unsubs.push(onValue(ref(db, `${ROOT}/appts`), s => { A = s.val()||{}; renderAll(); }));
+  unsubs.push(onValue(ref(db, `${ROOT}/visits`), s => { V = s.val()||{}; renderAll(); }));
+  if(isAdmin) unsubs.push(onValue(ref(db, `${ROOT}/users`), s => { U = s.val()||{}; }));
+}
+
+/* ---------- Tabs ---------- */
+let curTab='sched';
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  curTab=b.dataset.tab;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x===b));
+  ['sched','pts','stats'].forEach(t => $('tab-'+t).classList.toggle('hidden', t!==curTab));
+  renderAll();
+});
+$('fab').onclick = () => curTab==='pts' ? openPatientForm() : openApptForm();
+
+/* ---------- Derived ---------- */
+function apptsOf(pid){return Object.entries(A).filter(([,a])=>a.patientId===pid)}
+function lastVisit(pid){const vs=Object.values(V[pid]||{});if(!vs.length)return null;return vs.sort((a,b)=>b.date.localeCompare(a.date))[0]}
+function futureAppt(pid){const t=ymd(new Date());return apptsOf(pid).map(([,a])=>a).filter(a=>a.status==='예약'&&a.date>=t).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0]}
+function overdueList(){
+  const t=ymd(new Date());
+  return Object.entries(P).filter(([id,p])=>p.nextDue && p.nextDue<t && !futureAppt(id) && !p.inactive)
+    .sort((a,b)=>a[1].nextDue.localeCompare(b[1].nextDue));
+}
+
+/* ---------- Render ---------- */
+function renderAll(){ if(curTab==='sched') renderSched(); else if(curTab==='pts') renderPts(); else renderStats(); }
+
+function renderSched(){
+  $('dPick').value = curDate;
+  const t = ymd(new Date());
+  // week strip (Mon start)
+  const d0 = new Date(curDate+'T00:00:00'); const off=(d0.getDay()+6)%7; const mon=addDays(curDate,-off);
+  let wh='';
+  for(let i=0;i<7;i++){
+    const ds=addDays(mon,i); const dd=new Date(ds+'T00:00:00');
+    const c=Object.values(A).filter(a=>a.date===ds && a.status!=='취소').length;
+    wh+=`<div class="wd ${ds===curDate?'on':''} ${ds===t?'today':''}" data-d="${ds}">${WK[dd.getDay()]}<b>${dd.getDate()}</b><div class="c">${c?c+'건':''}</div></div>`;
+  }
+  $('week').innerHTML=wh;
+  $('week').querySelectorAll('.wd').forEach(el=>el.onclick=()=>{curDate=el.dataset.d;renderSched();});
+
+  const list = Object.entries(A).filter(([,a])=>a.date===curDate).sort((a,b)=>(a[1].time||'').localeCompare(b[1].time||''));
+  const active = list.filter(([,a])=>a.status!=='취소');
+  $('kToday').textContent = active.length;
+  $('kDone').textContent = list.filter(([,a])=>a.status==='완료').length;
+  $('kNo').textContent = list.filter(([,a])=>a.status==='노쇼').length;
+  const over = overdueList();
+  $('kOver').textContent = over.length;
+  $('dLabel').textContent = `${fmtDate(curDate)}${curDate===t?' · 오늘':''} 예약 ${active.length}건`;
+
+  $('apptList').innerHTML = list.length ? list.map(([id,a])=>{
+    const p=P[a.patientId]||{name:a.patientName||'(삭제된 환자)'};
+    const tags=(p.tags||[]).map(x=>`<span class="tag ${x}">${x}</span>`).join('');
+    return `<div class="appt ${a.status!=='예약'?'done':''}">
+      <div class="t">${esc(a.time||'--:--')}</div>
+      <div class="m" data-edit="${id}" style="cursor:pointer">
+        <div class="n">${esc(p.name)} <span class="badge b-${a.status}">${a.status}</span></div>
+        <div class="s">${a.method||''} · ${a.kind||''} ${tags} ${a.memo?'· '+esc(a.memo):''}</div>
+      </div>
+      ${a.status==='예약'?`<div class="stbtns"><button data-done="${id}">완료</button><button data-no="${id}">노쇼</button></div>`:''}
+    </div>`;}).join('') : '<div class="empty">예약이 없습니다</div>';
+  $('apptList').querySelectorAll('[data-edit]').forEach(el=>el.onclick=()=>openApptForm(el.dataset.edit));
+  $('apptList').querySelectorAll('[data-done]').forEach(el=>el.onclick=()=>completeAppt(el.dataset.done));
+  $('apptList').querySelectorAll('[data-no]').forEach(el=>el.onclick=async()=>{await update(ref(db,`${ROOT}/appts/${el.dataset.no}`),{status:'노쇼',updatedBy:me.name});toast('노쇼 처리');});
+
+  $('overList').innerHTML = over.length ? over.map(([id,p])=>{
+    const dd=diffDays(t,p.nextDue);
+    return `<div class="prow" data-p="${id}"><div><div class="n">${esc(p.name)} ${(p.tags||[]).map(x=>`<span class="tag ${x}">${x}</span>`).join('')}</div><div class="s">${esc(p.phone||'')}</div></div><div class="due over">${fmtDate(p.nextDue)} 예정<br>${dd}일 지남</div></div>`;
+  }).join('') : '<div class="empty">지연 환자 없음</div>';
+  $('overList').querySelectorAll('[data-p]').forEach(el=>el.onclick=()=>openPatientDetail(el.dataset.p));
+}
+$('dPrev').onclick=()=>{curDate=addDays(curDate,-1);renderSched();};
+$('dNext').onclick=()=>{curDate=addDays(curDate,1);renderSched();};
+$('dToday').onclick=()=>{curDate=ymd(new Date());renderSched();};
+$('dPick').onchange=e=>{if(e.target.value){curDate=e.target.value;renderSched();}};
+$('addApptBtn').onclick=()=>openApptForm();
+$('kOverBox').onclick=()=>$('overList').scrollIntoView({behavior:'smooth'});
+
+function renderPts(){
+  const tagCounts={}; Object.values(P).forEach(p=>(p.tags||[]).forEach(t=>tagCounts[t]=(tagCounts[t]||0)+1));
+  const chips=['전체','재진 지연',...TAGS.filter(t=>tagCounts[t])];
+  $('pFilter').innerHTML=chips.map(c=>`<button class="chip ${c===pFilterTag?'on':''}" data-c="${c}">${c}${c==='전체'?' '+Object.keys(P).length:c==='재진 지연'?' '+overdueList().length:' '+tagCounts[c]}</button>`).join('');
+  $('pFilter').querySelectorAll('.chip').forEach(el=>el.onclick=()=>{pFilterTag=el.dataset.c;renderPts();});
+  const q=$('pSearch').value.trim().toLowerCase();
+  const t=ymd(new Date()); const overIds=new Set(overdueList().map(([id])=>id));
+  let rows=Object.entries(P).filter(([id,p])=>{
+    if(pFilterTag==='재진 지연' && !overIds.has(id)) return false;
+    if(!['전체','재진 지연'].includes(pFilterTag) && !(p.tags||[]).includes(pFilterTag)) return false;
+    if(q && !(`${p.name} ${p.chartNo||''} ${p.phone||''}`.toLowerCase().includes(q))) return false;
+    return true;
+  }).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko'));
+  $('ptList').innerHTML = rows.length ? rows.map(([id,p])=>{
+    const lv=lastVisit(id); const fa=futureAppt(id);
+    let due='';
+    if(fa) due=`<div class="due">예약 ${fmtDate(fa.date)} ${fa.time||''}</div>`;
+    else if(p.nextDue){const dd=diffDays(p.nextDue,t);due=`<div class="due ${dd<0?'over':dd<=7?'soon':''}">재진 ${fmtDate(p.nextDue)}${dd<0?`<br>${-dd}일 지남`:''}</div>`;}
+    return `<div class="prow" data-p="${id}"><div><div class="n">${esc(p.name)} <span style="font-size:12px;color:var(--sub);font-weight:400">${p.sex||''} ${age(p.birth)} ${p.chartNo?'#'+esc(p.chartNo):''}</span></div>
+      <div class="s">${(p.tags||[]).map(x=>`<span class="tag ${x}">${x}</span>`).join('')} ${lv?'최근 '+fmtDate(lv.date):'진료 기록 없음'}</div></div>${due}</div>`;
+  }).join('') : '<div class="empty">환자가 없습니다</div>';
+  $('ptList').querySelectorAll('[data-p]').forEach(el=>el.onclick=()=>openPatientDetail(el.dataset.p));
+}
+$('pSearch').oninput=renderPts;
+$('addPtBtn').onclick=()=>openPatientForm();
+
+function renderStats(){
+  const t=ymd(new Date()); const ym=t.slice(0,7);
+  $('sPts').textContent=Object.keys(P).length;
+  const mAppts=Object.values(A).filter(a=>a.date.startsWith(ym) && a.date<=t && a.status!=='취소');
+  const mDone=mAppts.filter(a=>a.status==='완료').length;
+  const mNo=mAppts.filter(a=>a.status==='노쇼').length;
+  $('sMonth').textContent=mDone;
+  $('sNo').textContent=(mDone+mNo)?Math.round(mNo/(mDone+mNo)*100)+'%':'-';
+  $('sOver').textContent=overdueList().length;
+  const months=[]; const d=new Date(); d.setDate(1);
+  for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);months.push(ymd(x).slice(0,7));}
+  const cnt=months.map(m=>Object.values(A).filter(a=>a.status==='완료'&&a.date.startsWith(m)).length);
+  const mx=Math.max(1,...cnt);
+  $('sBars').innerHTML=months.map((m,i)=>`<div class="bar"><em>${cnt[i]}</em><i style="height:${cnt[i]/mx*85}%"></i><span>${parseInt(m.slice(5))}월</span></div>`).join('');
+  const tc=TAGS.map(tg=>[tg,Object.values(P).filter(p=>(p.tags||[]).includes(tg)).length]);
+  const tm=Math.max(1,...tc.map(x=>x[1]));
+  $('sDist').innerHTML=tc.map(([k,c])=>`<div class="r"><span class="k">${k}</span><span class="tr"><i style="width:${c/tm*100}%"></i></span><span class="c">${c}</span></div>`).join('');
+}
+
+/* ---------- Modal helpers ---------- */
+function openModal(html){
+  $('modalRoot').innerHTML=`<div class="modal-bg"><div class="modal">${html}</div></div>`;
+  const bg=$('modalRoot').firstChild;
+  bg.addEventListener('click',e=>{if(e.target===bg)closeModal();});
+  bg.querySelectorAll('.x').forEach(x=>x.onclick=closeModal);
+  return bg;
+}
+function closeModal(){$('modalRoot').innerHTML='';}
+
+/* ---------- Patient form ---------- */
+function openPatientForm(id){
+  const p = id ? P[id] : {tags:[]};
+  const m=openModal(`
+    <div class="mh"><h2>${id?'환자 수정':'환자 등록'}</h2><button class="x">×</button></div>
+    <div class="g2"><div><label>이름 *</label><input id="fName" value="${esc(p.name)}"></div><div><label>등록번호</label><input id="fChart" value="${esc(p.chartNo)}"></div></div>
+    <div class="g3"><div><label>생년월일</label><input id="fBirth" placeholder="1970-01-01" value="${esc(p.birth)}"></div><div><label>성별</label><select id="fSex"><option></option><option ${p.sex==='남'?'selected':''}>남</option><option ${p.sex==='여'?'selected':''}>여</option></select></div><div><label>키(cm)</label><input id="fHeight" inputmode="decimal" value="${esc(p.height)}"></div></div>
+    <label>전화번호</label><input id="fPhone" inputmode="tel" value="${esc(p.phone)}">
+    <label>분야</label><div class="tagpick">${TAGS.map(t=>`<label><input type="checkbox" value="${t}" ${(p.tags||[]).includes(t)?'checked':''}>${t}</label>`).join('')}</div>
+    <label>현재 복용약</label><textarea id="fMeds">${esc(p.meds)}</textarea>
+    <label>다음 재진 예정일</label><input type="date" id="fDue" value="${esc(p.nextDue)}">
+    <label>메모</label><textarea id="fMemo">${esc(p.memo)}</textarea>
+    <div class="mf">${id?'<button class="btn del" id="fDel">삭제</button>':''}<span class="sp"></span><button class="btn sec x">취소</button><button class="btn" id="fSave">저장</button></div>`);
+  m.querySelector('#fSave').onclick=async()=>{
+    const name=m.querySelector('#fName').value.trim(); if(!name){toast('이름을 입력하세요');return;}
+    const data={name,chartNo:m.querySelector('#fChart').value.trim(),birth:m.querySelector('#fBirth').value.trim(),sex:m.querySelector('#fSex').value,
+      height:m.querySelector('#fHeight').value.trim(),phone:m.querySelector('#fPhone').value.trim(),
+      tags:[...m.querySelectorAll('.tagpick input:checked')].map(x=>x.value),meds:m.querySelector('#fMeds').value.trim(),
+      nextDue:m.querySelector('#fDue').value,memo:m.querySelector('#fMemo').value.trim(),updatedAt:Date.now(),updatedBy:me.name};
+    if(id) await update(ref(db,`${ROOT}/patients/${id}`),data);
+    else { data.createdAt=Date.now(); const r=push(ref(db,`${ROOT}/patients`)); await set(r,data); id=r.key; }
+    toast('저장됨'); openPatientDetail(id);
+  };
+  if(id) m.querySelector('#fDel').onclick=async()=>{
+    if(!confirm(`${p.name} 환자와 진료 기록을 모두 삭제할까요?`))return;
+    await remove(ref(db,`${ROOT}/patients/${id}`)); await remove(ref(db,`${ROOT}/visits/${id}`));
+    const ups={}; apptsOf(id).forEach(([aid])=>ups[`${ROOT}/appts/${aid}`]=null); if(Object.keys(ups).length) await update(ref(db),ups);
+    closeModal(); toast('삭제됨');
+  };
+}
+
+/* ---------- Patient detail ---------- */
+function openPatientDetail(id){
+  const p=P[id]; if(!p){closeModal();return;}
+  const vs=Object.entries(V[id]||{}).sort((a,b)=>b[1].date.localeCompare(a[1].date));
+  const fa=futureAppt(id);
+  const hasW=(p.tags||[]).some(t=>['비만','골다공증'].includes(t));
+  const bmi=w=>p.height&&w?(w/((p.height/100)**2)).toFixed(1):'';
+  const m=openModal(`
+    <div class="mh"><h2>${esc(p.name)} <span style="font-size:13px;color:var(--sub);font-weight:400">${p.sex||''} ${age(p.birth)}</span></h2><button class="x">×</button></div>
+    <div class="pinfo">
+      ${(p.tags||[]).map(x=>`<span class="tag ${x}">${x}</span>`).join('')}<br>
+      ${p.chartNo?`등록번호 <b>${esc(p.chartNo)}</b> · `:''}${p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>`:''}<br>
+      ${p.meds?`복용약 <b>${esc(p.meds).replace(/\n/g,', ')}</b><br>`:''}
+      다음 재진 <b>${p.nextDue?fmtDate(p.nextDue)+' ('+p.nextDue.slice(0,4)+')':'-'}</b> · 예약 <b>${fa?fmtDate(fa.date)+' '+(fa.time||''):'없음'}</b>
+      ${p.memo?`<br>메모: ${esc(p.memo)}`:''}
+    </div>
+    <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn" id="dAppt">예약 추가</button><button class="btn sec" id="dVisit">진료 기록</button><button class="btn sec" id="dEdit">정보 수정</button>
+    </div>
+    <div class="sec-t">진료 이력 (${vs.length})</div>
+    ${vs.length?`<div class="tscroll"><table><tr><th>날짜</th><th>혈압</th><th>혈당</th><th>HbA1c</th><th>TSH</th>${hasW||p.height?'<th>체중</th><th>BMI</th>':''}<th>처방·메모</th></tr>
+    ${vs.map(([vid,v])=>`<tr data-v="${vid}" style="cursor:pointer"><td class="num">${fmtDate(v.date)}<br><span style="font-size:11px;color:var(--sub)">${v.date.slice(0,4)}</span></td>
+      <td class="num">${v.sbp?v.sbp+'/'+(v.dbp||''):''}</td><td class="num">${v.glucose||''}</td><td class="num">${v.hba1c||''}</td><td class="num">${v.tsh||''}</td>
+      ${hasW||p.height?`<td class="num">${v.weight||''}</td><td class="num">${bmi(v.weight)}</td>`:''}
+      <td>${esc(v.rx||'')}${v.note?`<div style="color:var(--sub);font-size:12px">${esc(v.note)}</div>`:''}<div style="color:var(--sub);font-size:11px">${esc(v.by||'')}</div></td></tr>`).join('')}
+    </table></div>`:'<div class="empty">기록 없음</div>'}
+  `);
+  m.querySelector('#dAppt').onclick=()=>openApptForm(null,id);
+  m.querySelector('#dVisit').onclick=()=>openVisitForm(id);
+  m.querySelector('#dEdit').onclick=()=>openPatientForm(id);
+  m.querySelectorAll('[data-v]').forEach(el=>el.onclick=()=>openVisitForm(id,el.dataset.v));
+}
+
+/* ---------- Visit form ---------- */
+function openVisitForm(pid, vid, apptId){
+  const p=P[pid]; const v = vid ? V[pid][vid] : {date: apptId?A[apptId].date:ymd(new Date())};
+  const last=lastVisit(pid);
+  const m=openModal(`
+    <div class="mh"><h2>${esc(p.name)} 진료 기록</h2><button class="x">×</button></div>
+    <label>진료일</label><input type="date" id="vDate" value="${esc(v.date)}">
+    <div class="g2"><div><label>수축기 혈압</label><input id="vSbp" inputmode="numeric" value="${esc(v.sbp)}"></div><div><label>이완기 혈압</label><input id="vDbp" inputmode="numeric" value="${esc(v.dbp)}"></div></div>
+    <div class="g3"><div><label>혈당</label><input id="vGlu" inputmode="numeric" value="${esc(v.glucose)}"></div><div><label>HbA1c(%)</label><input id="vA1c" inputmode="decimal" value="${esc(v.hba1c)}"></div><div><label>TSH</label><input id="vTsh" inputmode="decimal" value="${esc(v.tsh)}"></div></div>
+    <label>체중(kg)</label><input id="vWt" inputmode="decimal" value="${esc(v.weight)}">
+    <label>처방</label><textarea id="vRx" placeholder="${last?.rx?'이전: '+esc(last.rx):''}">${esc(v.rx)}</textarea>
+    ${!vid&&last?.rx?'<button class="ibtn" id="vCopy" style="margin-top:6px;font-size:13px">이전 처방 복사</button>':''}
+    <label>메모</label><textarea id="vNote">${esc(v.note)}</textarea>
+    <label>다음 재진 예정일</label>
+    <div style="display:flex;gap:6px"><input type="date" id="vDue" value="${esc(p.nextDue)}"><button class="ibtn" data-w="4">4주</button><button class="ibtn" data-w="8">8주</button><button class="ibtn" data-w="12">12주</button></div>
+    <div class="mf">${vid?'<button class="btn del" id="vDel">삭제</button>':''}<span class="sp"></span><button class="btn sec x">취소</button><button class="btn" id="vSave">저장</button></div>`);
+  m.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{m.querySelector('#vDue').value=addDays(m.querySelector('#vDate').value||ymd(new Date()),b.dataset.w*7);});
+  if(m.querySelector('#vCopy')) m.querySelector('#vCopy').onclick=()=>{m.querySelector('#vRx').value=last.rx;};
+  m.querySelector('#vSave').onclick=async()=>{
+    const g=s=>m.querySelector(s).value.trim();
+    const data={date:g('#vDate')||ymd(new Date()),sbp:g('#vSbp'),dbp:g('#vDbp'),glucose:g('#vGlu'),hba1c:g('#vA1c'),tsh:g('#vTsh'),weight:g('#vWt'),rx:g('#vRx'),note:g('#vNote'),by:me.name,updatedAt:Date.now()};
+    if(apptId) data.apptId=apptId;
+    const ups={};
+    const key = vid || push(ref(db,`${ROOT}/visits/${pid}`)).key;
+    ups[`${ROOT}/visits/${pid}/${key}`]=data;
+    ups[`${ROOT}/patients/${pid}/nextDue`]=g('#vDue')||null;
+    if(apptId) ups[`${ROOT}/appts/${apptId}/status`]='완료';
+    await update(ref(db),ups);
+    toast('저장됨'); openPatientDetail(pid);
+  };
+  if(vid) m.querySelector('#vDel').onclick=async()=>{if(!confirm('이 기록을 삭제할까요?'))return;await remove(ref(db,`${ROOT}/visits/${pid}/${vid}`));openPatientDetail(pid);};
+}
+
+function completeAppt(aid){
+  const a=A[aid]; if(!P[a.patientId]){update(ref(db,`${ROOT}/appts/${aid}`),{status:'완료'});return;}
+  openVisitForm(a.patientId,null,aid);
+}
+
+/* ---------- Appointment form ---------- */
+function openApptForm(id, presetPid){
+  const a = id ? A[id] : {date:curDate,time:'',method:'전화',kind:'재진',status:'예약',patientId:presetPid||''};
+  let selPid=a.patientId;
+  const m=openModal(`
+    <div class="mh"><h2>${id?'예약 수정':'예약 추가'}</h2><button class="x">×</button></div>
+    <label>환자 *</label>
+    <div class="ac"><input id="aPt" placeholder="이름 검색" autocomplete="off" value="${esc(P[selPid]?.name||'')}"><div class="aclist hidden" id="aAc"></div></div>
+    <div class="g2"><div><label>날짜</label><input type="date" id="aDate" value="${esc(a.date)}"></div><div><label>시간</label><input type="time" id="aTime" value="${esc(a.time)}" step="300"></div></div>
+    <div class="g3"><div><label>방법</label><select id="aMethod">${['전화','화상'].map(x=>`<option ${a.method===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      <div><label>구분</label><select id="aKind">${['초진','재진'].map(x=>`<option ${a.kind===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      <div><label>상태</label><select id="aStatus">${STATUS.map(x=>`<option ${a.status===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+    <label>메모</label><input id="aMemo" value="${esc(a.memo)}">
+    <div class="mf">${id?'<button class="btn del" id="aDel">삭제</button>':''}<span class="sp"></span><button class="btn sec x">취소</button><button class="btn" id="aSave">저장</button></div>`);
+  const inp=m.querySelector('#aPt'), ac=m.querySelector('#aAc');
+  const showAc=()=>{
+    const q=inp.value.trim().toLowerCase();
+    const rows=Object.entries(P).filter(([,p])=>!q||`${p.name} ${p.chartNo||''} ${p.phone||''}`.toLowerCase().includes(q)).slice(0,8);
+    ac.innerHTML=rows.map(([pid,p])=>`<div data-pid="${pid}">${esc(p.name)} <span style="color:var(--sub);font-size:12px">${age(p.birth)} ${p.chartNo?'#'+esc(p.chartNo):''}</span></div>`).join('')
+      + (q?`<div data-new="1" style="color:var(--pri)">+ "${esc(inp.value.trim())}" 새 환자 등록</div>`:'');
+    ac.classList.toggle('hidden',!ac.innerHTML);
+    ac.querySelectorAll('[data-pid]').forEach(el=>el.onmousedown=e=>{e.preventDefault();selPid=el.dataset.pid;inp.value=P[selPid].name;ac.classList.add('hidden');});
+    const nw=ac.querySelector('[data-new]'); if(nw) nw.onmousedown=async e=>{e.preventDefault();const r=push(ref(db,`${ROOT}/patients`));await set(r,{name:inp.value.trim(),tags:[],createdAt:Date.now(),updatedBy:me.name});P[r.key]={name:inp.value.trim(),tags:[]};selPid=r.key;ac.classList.add('hidden');toast('새 환자 등록됨');};
+  };
+  inp.oninput=()=>{selPid='';showAc();}; inp.onfocus=showAc; inp.onblur=()=>setTimeout(()=>ac.classList.add('hidden'),150);
+  m.querySelector('#aSave').onclick=async()=>{
+    if(!selPid||!P[selPid]){toast('환자를 목록에서 선택하세요');return;}
+    const data={patientId:selPid,patientName:P[selPid].name,date:m.querySelector('#aDate').value||curDate,time:m.querySelector('#aTime').value,
+      method:m.querySelector('#aMethod').value,kind:m.querySelector('#aKind').value,status:m.querySelector('#aStatus').value,memo:m.querySelector('#aMemo').value.trim(),updatedBy:me.name,updatedAt:Date.now()};
+    if(id) await update(ref(db,`${ROOT}/appts/${id}`),data);
+    else { data.createdBy=me.name; await set(push(ref(db,`${ROOT}/appts`)),data); }
+    curDate=data.date; closeModal(); toast('저장됨'); renderAll();
+  };
+  if(id) m.querySelector('#aDel').onclick=async()=>{if(!confirm('예약을 삭제할까요?'))return;await remove(ref(db,`${ROOT}/appts/${id}`));closeModal();};
+}
+
+/* ---------- Users (admin) ---------- */
+$('usersBtn').onclick=()=>{
+  const draw=()=>{
+    const m=openModal(`
+      <div class="mh"><h2>사용자 관리</h2><button class="x">×</button></div>
+      <div class="pinfo">등록된 Google 계정만 로그인할 수 있습니다.</div>
+      <div class="ulist" style="margin-top:8px"><div><span>${ADMIN_EMAIL} <span class="badge b-예약">관리자</span></span></div>
+      ${Object.entries(U).map(([k,u])=>`<div><span>${esc(u.name||'')} <span style="color:var(--sub);font-size:12px">${esc(u.email)}</span></span><button class="btn del" style="padding:4px 10px;font-size:12px" data-k="${k}">삭제</button></div>`).join('')}</div>
+      <div class="g2"><div><label>이름</label><input id="uName" placeholder="홍간호사"></div><div><label>Google 이메일</label><input id="uEmail" type="email" placeholder="name@gmail.com"></div></div>
+      <div class="mf"><button class="btn" id="uAdd">추가</button></div>`);
+    m.querySelector('#uAdd').onclick=async()=>{
+      const email=m.querySelector('#uEmail').value.trim().toLowerCase(); if(!email.includes('@')){toast('이메일 확인');return;}
+      await set(ref(db,`${ROOT}/users/${emailKey(email)}`),{email,name:m.querySelector('#uName').value.trim(),addedAt:Date.now()});
+      U[emailKey(email)]={email,name:m.querySelector('#uName').value.trim()}; toast('추가됨'); draw();
+    };
+    m.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{if(!confirm('삭제할까요?'))return;await remove(ref(db,`${ROOT}/users/${b.dataset.k}`));delete U[b.dataset.k];draw();});
+  };
+  draw();
+};
+</script>
+</body>
+</html>
